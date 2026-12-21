@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<meta name="color-scheme" content="dark">
+<title>Medidor de Sinal para Android</title>
+<meta name="description" content="Veja a força do sinal do chip e do Wi-Fi e meça download, upload e ping. Baixe o app para Android.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='11' y='40' width='8' height='13' rx='2' fill='%2322d3ee'/%3E%3Crect x='23' y='31' width='8' height='22' rx='2' fill='%2334d399'/%3E%3Crect x='35' y='22' width='8' height='31' rx='2' fill='%23a3e635'/%3E%3Crect x='47' y='11' width='8' height='42' rx='2' fill='%23facc15'/%3E%3C/svg%3E">
+<style>
+:root {
+  --fundo: #0f172a;
+  --painel: #1e293b;
+  --linha: #334155;
+  --texto: #e2e8f0;
+  --mudo: #94a3b8;
+  --ciano: #22d3ee;
+  --verde: #34d399;
+  --lima: #a3e635;
+  --amarelo: #facc15;
+  --botao: #22c55e;
+  --botao-escuro: #052e16;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.topo {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.topo svg { width: 2rem; height: 2rem; display: block; }
+.marca { font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+.dono-topo { margin-left: auto; color: var(--mudo); font-size: 0.95rem; }
+.dono-topo strong { color: var(--texto); }
+main { max-width: 64rem; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
+
+.hero { display: grid; gap: 2.5rem; align-items: center; padding: 1.5rem 0 0.5rem; }
+@media (min-width: 52rem) {
+  .hero { grid-template-columns: 1.15fr 0.85fr; gap: 3.5rem; padding-top: 3rem; }
+}
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.1rem, 8vw, 3.4rem);
+  line-height: 1.07;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-wrap: balance;
+}
+.intro { margin: 0 0 1.75rem; font-size: 1.15rem; max-width: 34rem; text-wrap: pretty; }
+.botao {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  padding: 1.05rem 1.25rem;
+  background: var(--botao);
+  color: var(--botao-escuro);
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 0.9rem;
+  transition: background 0.15s ease;
+}
+.botao:hover { background: #4ade80; }
+.botao:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--ciano); outline-offset: 3px; }
+.botao[aria-disabled="true"] { background: var(--painel); color: var(--mudo); pointer-events: none; }
+.versao { margin: 0.75rem 0 0; color: var(--mudo); font-size: 0.95rem; }
+.novidades { margin: 0.35rem 0 0; color: var(--texto); font-size: 0.95rem; max-width: 34rem; text-wrap: pretty; }
+.aviso-erro { margin: 0.75rem 0 0; color: var(--amarelo); font-size: 0.95rem; max-width: 34rem; }
+
+.celular {
+  width: min(17rem, 100%);
+  margin: 0 auto;
+  background: #0b1220;
+  border: 0.45rem solid var(--painel);
+  border-radius: 2.2rem;
+  padding: 1.1rem 0.9rem 1.2rem;
+}
+.app-titulo { color: #fff; font-weight: 800; font-size: 1.05rem; margin-bottom: 0.6rem; }
+.seg { display: flex; gap: 0.35rem; margin-bottom: 0.7rem; }
+.seg span {
+  flex: 1;
+  text-align: center;
+  padding: 0.4rem 0;
+  border-radius: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--painel);
+  color: var(--mudo);
+}
+.seg span.on { background: #38bdf8; color: #0f172a; }
+.card-app { background: var(--painel); border-radius: 1rem; padding: 0.8rem 0.9rem; margin-bottom: 0.6rem; }
+.dbm { font-size: 2rem; font-weight: 800; color: var(--verde); line-height: 1.1; }
+.qual { font-size: 0.85rem; font-weight: 800; color: var(--verde); margin-bottom: 0.4rem; }
+.det { font-size: 0.72rem; color: var(--mudo); line-height: 1.5; }
+.btn-app {
+  background: #22c55e;
+  color: #052e16;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 0.7rem 0;
+  border-radius: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+.mini { font-size: 0.65rem; font-weight: 800; color: var(--mudo); margin-bottom: 0.2rem; }
+.vel { font-size: 0.85rem; font-weight: 700; color: var(--texto); }
+
+h2 {
+  margin: 3.75rem 0 1.25rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+.grade { display: grid; gap: 1.4rem 3rem; grid-template-columns: 1fr; }
+@media (min-width: 40rem) { .grade { grid-template-columns: 1fr 1fr; } }
+.item, ul.lista li { position: relative; padding-left: 1.1rem; }
+.item::before, ul.lista li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  width: 0.25rem;
+  border-radius: 0.125rem;
+  background: var(--c);
+}
+.item:nth-child(4n+1), ul.lista li:nth-child(4n+1) { --c: var(--ciano); }
+.item:nth-child(4n+2), ul.lista li:nth-child(4n+2) { --c: var(--verde); }
+.item:nth-child(4n+3), ul.lista li:nth-child(4n+3) { --c: var(--lima); }
+.item:nth-child(4n+4), ul.lista li:nth-child(4n+4) { --c: var(--amarelo); }
+.item h3 { margin: 0 0 0.15rem; font-size: 1.05rem; line-height: 1.3; color: #fff; }
+.item p { margin: 0; color: var(--mudo); text-wrap: pretty; }
+ul.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; max-width: 44rem; }
+ul.lista li { text-wrap: pretty; }
+
+ol.passos {
+  list-style: none;
+  counter-reset: passo;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem 3rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 40rem) { ol.passos { grid-template-columns: 1fr 1fr; } }
+ol.passos li { counter-increment: passo; position: relative; padding-left: 3rem; text-wrap: pretty; }
+ol.passos li::before {
+  content: counter(passo);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--painel);
+  color: var(--ciano);
+  font-weight: 800;
+  text-align: center;
+  line-height: 2rem;
+}
+
+.nota {
+  margin-top: 2.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--painel);
+  border-left: 4px solid var(--amarelo);
+  max-width: 44rem;
+}
+.nota p { margin: 0 0 0.5rem; text-wrap: pretty; }
+.nota p:last-child { margin-bottom: 0; }
+.nota strong { color: #fff; }
+
+.perguntas { max-width: 44rem; border-bottom: 1px solid var(--linha); }
+details { border-top: 1px solid var(--linha); padding: 1rem 0; }
+summary { cursor: pointer; font-weight: 700; color: #fff; list-style: none; position: relative; padding-right: 1.75rem; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; position: absolute; right: 0.25rem; top: 0; color: var(--ciano); font-weight: 800; font-size: 1.25rem; line-height: 1.4; }
+details[open] summary::after { content: "−"; }
+details p { margin: 0.6rem 0 0; color: var(--mudo); text-wrap: pretty; }
+
+.rodape { margin: 3rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--linha); color: var(--mudo); font-size: 0.95rem; }
+.rodape p { margin: 0 0 0.35rem; }
+.rodape strong { color: var(--texto); }
+@media (prefers-reduced-motion: no-preference) {
+  .barra {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: sobe 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 110ms);
+  }
+  @keyframes sobe { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <svg viewBox="0 0 64 64" role="img" aria-label="Logo do Medidor de Sinal">
+    <rect class="barra" style="--i:0" x="11" y="40" width="8" height="13" rx="2" fill="#22d3ee"/>
+    <rect class="barra" style="--i:1" x="23" y="31" width="8" height="22" rx="2" fill="#34d399"/>
+    <rect class="barra" style="--i:2" x="35" y="22" width="8" height="31" rx="2" fill="#a3e635"/>
+    <rect class="barra" style="--i:3" x="47" y="11" width="8" height="42" rx="2" fill="#facc15"/>
+  </svg>
+  <span class="marca">Medidor de Sinal</span>
+  <span id="dono-topo" class="dono-topo" hidden></span>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <h1>Veja o sinal e a velocidade da sua internet</h1>
+      <p class="intro">O Medidor de Sinal mostra a força do sinal do chip e do Wi-Fi e mede o download, o upload e o ping. Foi feito para quem mora onde a internet é fraca e precisa saber o que está chegando de verdade.</p>
+      <a id="baixar" class="botao" href="#" aria-disabled="true">Carregando…</a>
+      <p id="versao" class="versao">Procurando a versão mais nova.</p>
+      <p id="novidades" class="novidades" hidden></p>
+      <p id="erro" class="aviso-erro" role="status" hidden>Não consegui carregar a versão mais nova. Atualize a página ou tente de novo daqui a pouco.</p>
+    </div>
+    <div class="celular" aria-hidden="true">
+      <div class="app-titulo">Medidor de Sinal</div>
+      <div class="seg"><span class="on">CHIP</span><span>WI-FI</span></div>
+      <div class="card-app">
+        <div class="dbm">-72 dBm</div>
+        <div class="qual">Sinal bom</div>
+        <div class="det">Operadora: Vivo<br>Rede: 4G (LTE)<br>Ping: 38 ms</div>
+      </div>
+      <div class="btn-app">INICIAR MEDIÇÃO</div>
+      <div class="card-app">
+        <div class="mini">VELOCIDADE AO VIVO</div>
+        <div class="vel">Down 5,9 | Up 1,1 Mbps</div>
+      </div>
+    </div>
+  </section>
+
+  <h2>O que o app faz</h2>
+  <div class="grade">
+    <div class="item"><h3>Sinal em dBm</h3><p>Chip e Wi-Fi, com cor de bom a muito fraco.</p></div>
+    <div class="item"><h3>Velocidade ao vivo</h3><p>Download e upload, com uma notificação que se atualiza sozinha.</p></div>
+    <div class="item"><h3>Ping e perda</h3><p>O que pesa nos jogos online.</p></div>
+    <div class="item"><h3>Histórico</h3><p>Média de manhã, tarde e noite, para mostrar ao provedor.</p></div>
+    <div class="item"><h3>Medição automática</h3><p>A cada 30 minutos, com aviso quando a velocidade cair.</p></div>
+    <div class="item"><h3>Lembrete para medir</h3><p>Depois de um tempo sem testar, o app avisa para medir de novo.</p></div>
+    <div class="item"><h3>Servidor de teste</h3><p>Escolha o servidor mais perto de você.</p></div>
+    <div class="item"><h3>Caça-sinal</h3><p>O celular vibra e apita mais rápido quando o sinal melhora.</p></div>
+    <div class="item"><h3>Distância do Wi-Fi</h3><p>Estimativa até o aparelho, com calibração.</p></div>
+    <div class="item"><h3>Atualização no app</h3><p>Quando sair versão nova, o app avisa ao abrir.</p></div>
+  </div>
+
+  <h2>Como instalar</h2>
+  <ol class="passos">
+    <li>Toque em <strong>Baixar o app</strong> e espere o arquivo terminar de baixar.</li>
+    <li>Abra o arquivo. Se o Android perguntar, permita instalar apps desta fonte.</li>
+    <li>Se aparecer o aviso do Play Protect, toque em <strong>Instalar mesmo assim</strong>.</li>
+    <li>Abra o app e aceite Localização, Telefone e Notificações. Ligue o GPS para ver os dados da torre.</li>
+  </ol>
+
+  <div class="nota">
+    <p><strong>Por que o Android avisa?</strong></p>
+    <p>O app não está na Play Store, e o Android avisa sempre que um app vem de fora.</p>
+  </div>
+
+  <h2>Privacidade</h2>
+  <ul class="lista">
+    <li>O app não pede cadastro, e o histórico das suas medições fica só no seu celular.</li>
+    <li>Ele não envia a sua localização para ninguém. A permissão existe porque o Android a exige para ler o sinal da torre e o nome do Wi-Fi.</li>
+    <li>Os testes de velocidade falam com um servidor de teste, e o app consulta este site para ver se existe versão nova.</li>
+    <li>Só quando você toca em “Descobrir de onde vem a internet”, o app consulta um serviço público de IP para mostrar o seu provedor.</li>
+  </ul>
+
+  <h2>Perguntas rápidas</h2>
+  <div class="perguntas">
+    <details>
+      <summary>O app gasta meus dados?</summary>
+      <p>Cada medição usa uns 10 MB. Para não gastar o pacote do chip, meça no modo Wi-Fi.</p>
+    </details>
+    <details>
+      <summary>Por que o app pede Localização?</summary>
+      <p>O Android só deixa o app ler o sinal da torre e o nome do Wi-Fi com a Localização ligada. O app não guarda nem envia onde você está.</p>
+    </details>
+    <details>
+      <summary>Como atualizo o app?</summary>
+      <p>Ao abrir o app, se existir versão nova, aparece uma janela com o botão de baixar. Também dá para baixar de novo aqui no site e instalar por cima, sem perder o histórico.</p>
+    </details>
+    <details>
+      <summary>O app mede a velocidade do meu plano?</summary>
+      <p>Ele mede o que chega ao seu celular agora. Faça medições em horários diferentes, porque o resultado muda ao longo do dia.</p>
+    </details>
+  </div>
+
+  <div class="rodape">
+    <p id="dono-rodape" hidden></p>
+    <p>Funciona no Android 8 ou mais novo.</p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var botao = document.getElementById('baixar');
+  var versao = document.getElementById('versao');
+  var novidades = document.getElementById('novidades');
+  var erro = document.getElementById('erro');
+  var donoTopo = document.getElementById('dono-topo');
+  var donoRodape = document.getElementById('dono-rodape');
+
+  function mostrarDono(nome) {
+    var t = document.createElement('strong');
+    t.textContent = nome;
+    donoTopo.appendChild(document.createTextNode('por '));
+    donoTopo.appendChild(t);
+    donoTopo.hidden = false;
+    var r = document.createElement('strong');
+    r.textContent = nome;
+    donoRodape.appendChild(document.createTextNode('Feito por '));
+    donoRodape.appendChild(r);
+    donoRodape.hidden = false;
+  }
+
+  fetch('versao.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('sem versao.json');
+      return r.json();
+    })
+    .then(function (d) {
+      if (!d.arquivo) throw new Error('sem arquivo');
+      botao.href = d.arquivo;
+      botao.textContent = 'Baixar o app';
+      botao.removeAttribute('aria-disabled');
+      versao.textContent = 'Versão ' + d.versao + ', para Android 8 ou mais novo.';
+      if (d.novidades) {
+        novidades.textContent = 'Novidades: ' + d.novidades;
+        novidades.hidden = false;
+      }
+      if (d.dono && String(d.dono).trim()) mostrarDono(String(d.dono).trim());
+    })
+    .catch(function () {
+      botao.textContent = 'Download indisponível';
+      versao.hidden = true;
+      erro.hidden = false;
+    });
+})();
+</script>
+</body>
+</html>
